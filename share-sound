@@ -13,6 +13,8 @@ quantum=1024
 frmt="S16"
 #frmt="F32"
 
+sinkname='sound-server'
+
 ## Read command line:
 while [ $# -gt 0 ]; do
 
@@ -81,15 +83,17 @@ if [ "$prog" == "pipewire" ]; then
 fi
 
 if [ "$action" == "set client" ]; then
+	pactl load-module module-tunnel-sink server=tcp:$ip:$port sink_name=sound-server tsched=1 rate=$sampleRate format=s16le channels=2 latency_msec=50
+	pactl set-default-sink $sinkname
 	## export PULSE_SERVER=tcp:$ip:$port
 	## pactl load-module module-tunnel-sink server=tcp:$ip:$port
 
-	pactl unload-module module-tunnel-sink
-	sinkname="$(pactl list short sources | grep "$ip" | cut -d$'\t' -f1)"
+	# pactl unload-module module-tunnel-sink
+	# sinkname="$(pactl list short sources | grep "$ip" | cut -d$'\t' -f1)"
 	
-	pactl load-module module-tunnel-sink server=tcp:$ip:$port tsched=1 rate=$sampleRate format=s16le channels=2 latency_msec=50
-	# pactl set-port-latency-offset $sinkname -200000
-	pactl set-default-sink $sinkname
+	# pactl load-module module-tunnel-sink server=tcp:$ip:$port tsched=1 rate=$sampleRate format=s16le channels=2 latency_msec=50
+	# # pactl set-port-latency-offset $sinkname -200000
+	# pactl set-default-sink $sinkname
 
 	# pactl unload-module module-rtp-send
 	# pactl load-module module-rtp-send source=them.monitor destication_ip=$ip
@@ -104,11 +108,11 @@ elif [ "$action" == "set server" ]; then
 	# pactl load-module module-rtp-recv sink-reciveon latency_msec=50 sap_address=0.0.0.0
 
 elif [ "$action" == "delete" ]; then
-
-	sid="$(pactl list short | grep 'server=' | cut -d$'\t' -f1 | head -n1)"
-	[ "$sid" != "" ] && pactl unload-module "$sid"
-	sid="$(pactl list short | grep 'listen=' | cut -d$'\t' -f1 | head -n1)"
-	[ "$sid" != "" ] && pactl unload-module "$sid"
+	pactl unload-module module-tunnel-sink
+	# sid="$(pactl list short | grep 'server=' | cut -d$'\t' -f1 | head -n1)"
+	# [ "$sid" != "" ] && pactl unload-module "$sid"
+	# sid="$(pactl list short | grep 'listen=' | cut -d$'\t' -f1 | head -n1)"
+	# [ "$sid" != "" ] && pactl unload-module "$sid"
 
 elif [ "$action" == "list" ]; then
 
