@@ -83,7 +83,8 @@ if [ "$prog" == "pipewire" ]; then
 fi
 
 if [ "$action" == "set client" ]; then
-	pactl load-module module-tunnel-sink server=tcp:$ip:$port sink_name=sound-server tsched=1 rate=$sampleRate format=s16le channels=2 latency_msec=50
+	pactl load-module module-tunnel-sink server=tcp:$ip:$port sink_name=$sinkname
+	#pactl load-module module-tunnel-sink server=tcp:$ip:$port sink_name=$sinkname tsched=1 rate=$sampleRate format=s16le channels=2 latency_msec=50
 	pactl set-default-sink $sinkname
 	## export PULSE_SERVER=tcp:$ip:$port
 	## pactl load-module module-tunnel-sink server=tcp:$ip:$port
