@@ -2,7 +2,8 @@
 
 selfip="$(ip -o -4 route show | grep -o -E "src\s+([0-9]{1,3}[.]){3}[0-9]{1,3}" | head -1 | cut -d' ' -f2)"
 ipset="false"
-port="4656"
+# port="4656"
+port="4713"
 action="set client"
 
 prog="auto"
@@ -83,7 +84,7 @@ if [ "$prog" == "pipewire" ]; then
 fi
 
 if [ "$action" == "set client" ]; then
-	pactl load-module module-tunnel-sink server=tcp:$ip:$port sink_name=$sinkname
+	pactl load-module module-tunnel-sink server=tcp:$ip:$port sink_name=$sinkname latency_msec=50 rate=$sampleRate
 	#pactl load-module module-tunnel-sink server=tcp:$ip:$port sink_name=$sinkname tsched=1 rate=$sampleRate format=s16le channels=2 latency_msec=50
 	pactl set-default-sink $sinkname
 	## export PULSE_SERVER=tcp:$ip:$port
